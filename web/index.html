@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CNKI-Desk · 私人文献工作台</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <dialog id="login">
+      <form method="dialog">
+        <label><span id="loginMessage"></span><input id="credential" type="password" required autocomplete="off" /></label>
+        <button class="primary">登录</button>
+      </form>
+    </dialog>
+    <header>
+      <div class="wrap bar">
+        <a href="#search" class="brand"
+          ><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#12594f" />
+            <path
+              d="M7 10Q14 9 18 13Q22 9 29 10V25Q22 24 18 28Q14 24 7 25ZM18 13V28"
+              stroke="#fff"
+              stroke-width="1.8"
+            />
+            <path d="M24 6V16L26 14L28 16V6Z" fill="#efbb73" /></svg
+          >CNKI-Desk</a
+        >
+        <nav>
+          <a href="#search">检索与缓存</a><a href="#reading">待读清单</a
+          ><a href="#library">我的文献</a><a href="#reader">阅读与设置</a>
+        </nav>
+        <small id="health">正在连接本地主机</small>
+      </div>
+    </header>
+    <main class="wrap">
+      <aside id="alert" hidden role="alert">
+        <strong id="reason"></strong><span id="guide"></span
+        ><button data-act="manual">在本地主机打开浏览器</button>
+        <button data-act="recover">已处理，恢复任务</button>
+      </aside>
+      <section id="search">
+        <div class="heading">
+          <h1>文献检索</h1>
+          <select id="history" aria-label="检索历史">
+            <option value="">检索历史</option>
+          </select>
+        </div>
+        <form id="query" class="hero">
+          <div class="inputbar">
+            <select name="scope" aria-label="检索范围">
+              <option>主题</option>
+              <option>篇名</option>
+              <option>关键词</option>
+              <option>作者</option>
+              <option>学术期刊</option>
+            </select>
+            <input
+              name="keyword"
+              placeholder="输入关键词，检索知网文献"
+              aria-label="关键词"
+              maxlength="100"
+              required
+            />
+            <button class="gold">
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 20 20"
+                stroke="currentColor"
+                stroke-width="2"
+                fill="none"
+              >
+                <circle cx="8" cy="8" r="6" />
+                <path d="M13 13L18 18" /></svg
+              >检索
+            </button>
+          </div>
+          <div class="row filters">
+            发表年份
+            <input
+              name="year_from"
+              type="number"
+              placeholder="起始年"
+              aria-label="起始年"
+              min="1000"
+              max="2100"
+            />
+            —
+            <input
+              name="year_to"
+              type="number"
+              placeholder="结束年"
+              aria-label="结束年"
+              min="1000"
+              max="2100"
+            />
+            <label
+              >排序
+              <select name="sort">
+                <option>相关度</option>
+                <option>发表时间</option>
+                <option>被引</option>
+              </select></label
+            >
+          </div>
+        </form>
+        <div class="heading">
+          <div>
+            <h2 id="summary">开始一次检索</h2>
+            <small id="status">首屏返回后，本地主机将按设置预读后续页。</small>
+          </div>
+          <div class="row" id="controls" hidden>
+            <button data-act="pause">暂停</button><button data-act="resume">继续</button
+            ><button data-act="more">加载更多</button>
+          </div>
+        </div>
+        <div id="results" class="panel">
+          <div class="welcome">
+            <svg viewBox="0 0 152 98" width="152" fill="none" role="img" aria-label="翻开的书">
+              <circle cx="75" cy="47" r="45" fill="#e4efea" />
+              <circle cx="115" cy="19" r="10" fill="#ecc28b" />
+              <g stroke="#256358" stroke-width="2" stroke-linejoin="round">
+                <path fill="#9cceba" d="M14 30L75 47L136 30V80L75 91L14 80Z" />
+                <path
+                  fill="#fffef8"
+                  d="M21 25Q52 21 75 42Q98 21 129 25V74Q100 71 75 88Q50 71 21 74Z"
+                />
+                <path
+                  d="M75 42V87M31 38Q48 37 64 48M31 48Q48 47 64 58M31 58Q48 57 61 66M86 48Q102 37 119 38M86 58Q102 47 119 48M86 68Q102 57 113 58"
+                />
+              </g>
+            </svg>
+            <h2>从感兴趣的主题开始</h2>
+            <p>翻阅已缓存的页面时，无需再次访问知网。</p>
+            <div class="row">
+              <button data-key="大学生就业">大学生就业</button
+              ><button data-key="区域经济">区域经济</button
+              ><button data-key="数字教育">数字教育</button>
+            </div>
+          </div>
+        </div>
+        <div class="row" id="pager"></div>
+      </section>
+      <section id="reading" hidden>
+        <div class="heading">
+          <h1>待读清单</h1>
+          <small>获取全文由本地主机执行</small>
+        </div>
+        <form id="paste" class="panel row">
+          <input
+            type="url"
+            name="url"
+            placeholder="粘贴 cnki.net 文献链接"
+            required
+            aria-label="知网链接"
+          /><input name="title" placeholder="标题（可选）" aria-label="标题" /><input
+            name="memo"
+            placeholder="添加备注"
+            aria-label="备注"
+          /><button class="primary">加入待读</button>
+        </form>
+        <div id="list"></div>
+      </section>
+      <section id="library" hidden>
+        <div class="heading">
+          <h1>我的文献</h1>
+          <small id="count"></small>
+        </div>
+        <form id="filter" class="row">
+          <input
+            name="q"
+            type="search"
+            placeholder="搜索标题、作者或期刊"
+            aria-label="搜索文献"
+          /><input name="year" placeholder="年份" aria-label="年份" /><input
+            name="tag"
+            placeholder="标签"
+            aria-label="标签"
+          /><label><input type="checkbox" name="favorite" /> 仅收藏</label
+          ><button class="primary">筛选</button>
+        </form>
+        <div id="papers"></div>
+      </section>
+      <section id="reader" hidden>
+        <div class="heading">
+          <h1>阅读与设置</h1>
+          <select id="pick" aria-label="选择文献"></select>
+        </div>
+        <div class="columns">
+          <article class="panel" id="document">
+            <div id="empty" class="welcome">从「我的文献」中打开一篇文章，开始阅读。</div>
+            <div id="open" hidden>
+              <h2 id="title"></h2>
+              <div class="row" id="tools">
+                <button data-act="prev">上一页</button
+                ><label>第 <input id="progress" type="number" min="1" max="100000" /> 页</label
+                ><button data-act="next">下一页</button>
+              </div>
+              <small id="hint"></small>
+              <div id="viewer"></div>
+            </div>
+          </article>
+          <div>
+            <form id="annotations" class="panel stack" hidden>
+              <h2>文献与笔记</h2>
+              <label>题名<input name="title" required /></label
+              ><label>作者<input name="authors" /></label>
+              <label>期刊<input name="journal" /></label
+              ><label>标签<input name="tags" placeholder="用逗号分隔" /></label>
+              <label><input type="checkbox" name="favorite" /> 收藏文献</label>
+              <label>阅读笔记<textarea name="notes" rows="5"></textarea></label>
+              <button class="primary">保存笔记与题录</button>
+            </form>
+            <form id="settings" class="panel stack">
+              <h2>工作台设置</h2>
+              <span id="engine"></span>
+              <label
+                >每次预读页数（0–10）<input type="number" min="0" max="10" required name="prefetch"
+              /></label>
+              <label><input type="checkbox" name="icloud_enabled" /> 自动交给外部同步目录</label>
+              <label
+                >本地主机上的同步目录<input
+                  name="icloud_path"
+                  placeholder="C:\Users\…\iCloudDrive\文献"
+              /></label>
+              <small>请先配置 CNKI_DESK_SYNC_ROOT，并在该范围内创建目录。交付仅表示已复制到本地同步目录。</small>
+              <button class="primary">保存设置</button>
+              <hr />
+              <h2>机构登录与验证</h2>
+              <small
+                >进入本地主机桌面，在弹出的专用浏览器完成操作，回到此页点击「已处理，恢复任务」。模拟模式仅演示状态变化。</small
+              >
+              <button type="button" data-act="manual">在本地主机打开浏览器</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
